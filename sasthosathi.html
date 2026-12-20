@@ -1,0 +1,292 @@
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্বাস্থ্য সাথী | BMI, BMR ও ক্যালোরি ক্যালকুলেটর</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri for crisp Bengali typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 50%, #ecfdf5 100%);
+            min-height: 100vh;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.45s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- Header Section -->
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                        <path d="M12 5 9.04 11l5.92 0-2.96 6"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">স্বাস্থ্য সাথী</h1>
+                    <p class="text-xs sm:text-sm text-emerald-700 font-medium">আপনার ব্যক্তিগত ফিটনেস ও পুষ্টি গাইড</p>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3.5 py-1.5 rounded-full text-sm font-medium border border-emerald-100">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                BMI • BMR • ক্যালোরি
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <!-- Intro Banner -->
+        <div class="mb-6 sm:mb-8 text-center max-w-2xl mx-auto">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+                আপনার শরীরের সঠিক হিসাব জানুন
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+                নিচের তথ্যগুলো দিয়ে আপনার বডি মাস ইনডেক্স (BMI), বেসাল মেটাবলিক রেট (BMR) এবং দৈনিক কতটুকু খাবার খাওয়া উচিত তার একটি সহজ ধারণা নিন।
+            </p>
+        </div>
+
+        <!-- Two Column Responsive Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+            
+            <!-- Left Column: Input Form Card -->
+            <section class="lg:col-span-5 bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-5 sm:p-7">
+                <div class="flex items-center gap-2.5 mb-6 pb-4 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">১</div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900">আপনার তথ্য দিন</h3>
+                </div>
+
+                <!-- Error Message Box (Hidden by default) -->
+                <div id="errorBox" class="hidden mb-5 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl text-sm flex items-start gap-2.5" role="alert">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0 mt-0.5 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="errorText">অনুগ্রহ করে সব তথ্য সঠিকভাবে পূরণ করুন।</span>
+                </div>
+
+                <form id="healthForm" class="space-y-5" novalidate>
+                    <!-- Gender Segmented Toggle -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">লিঙ্গ</label>
+                        <div class="grid grid-cols-2 gap-3 p-1 bg-slate-100 rounded-2xl">
+                            <button type="button" id="btnMale" onclick="setGender('male')" class="py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-2">
+                                <span>পুরুষ</span>
+                            </button>
+                            <button type="button" id="btnFemale" onclick="setGender('female')" class="py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
+                                <span>নারী</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Age & Weight Grid -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="age" class="block text-sm font-semibold text-slate-700 mb-1.5">বয়স (বছর)</label>
+                            <input type="number" id="age" min="10" max="120" placeholder="যেমন: ২৫" value="25"
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition text-slate-900 font-medium">
+                        </div>
+                        <div>
+                            <label for="weight" class="block text-sm font-semibold text-slate-700 mb-1.5">ওজন (কেজি)</label>
+                            <input type="number" id="weight" min="20" max="300" step="0.1" placeholder="যেমন: ৬৮" value="68"
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition text-slate-900 font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Height Section with Unit Toggle -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-sm font-semibold text-slate-700">উচ্চতা</label>
+                            <div class="inline-flex bg-slate-100 rounded-xl p-0.5 text-xs font-semibold">
+                                <button type="button" id="unitFtBtn" onclick="setHeightUnit('ft')" class="px-2.5 py-1 rounded-lg bg-white text-emerald-700 shadow-sm transition">ফুট-ইঞ্চি</button>
+                                <button type="button" id="unitCmBtn" onclick="setHeightUnit('cm')" class="px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition">সেমি (cm)</button>
+                            </div>
+                        </div>
+
+                        <!-- Feet & Inches Inputs -->
+                        <div id="heightFtGroup" class="grid grid-cols-2 gap-4">
+                            <div class="relative">
+                                <input type="number" id="heightFt" min="2" max="9" placeholder="ফুট" value="5"
+                                    class="w-full px-4 py-3 pr-12 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition text-slate-900 font-medium">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">ফুট</span>
+                            </div>
+                            <div class="relative">
+                                <input type="number" id="heightIn" min="0" max="11" placeholder="ইঞ্চি" value="7"
+                                    class="w-full px-4 py-3 pr-12 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition text-slate-900 font-medium">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">ইঞ্চি</span>
+                            </div>
+                        </div>
+
+                        <!-- Centimeters Input -->
+                        <div id="heightCmGroup" class="hidden relative">
+                            <input type="number" id="heightCm" min="60" max="270" step="0.1" placeholder="যেমন: ১৭০"
+                                class="w-full px-4 py-3 pr-14 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition text-slate-900 font-medium">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">সেমি</span>
+                        </div>
+                    </div>
+
+                    <!-- Activity Level Dropdown -->
+                    <div>
+                        <label for="activity" class="block text-sm font-semibold text-slate-700 mb-1.5">দৈনন্দিন কর্মব্যস্ততা (অ্যাক্টিভিটি লেভেল)</label>
+                        <select id="activity" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition text-slate-900 font-medium cursor-pointer">
+                            <option value="1.2">একেবারেই কম (বসে কাজ / কোনো ব্যায়াম নেই)</option>
+                            <option value="1.375" selected>হালকা ব্যায়াম (সপ্তাহে ১-৩ দিন)</option>
+                            <option value="1.55">মাঝারি ব্যায়াম (সপ্তাহে ৩-৫ দিন)</option>
+                            <option value="1.725">ভারী ব্যায়াম (সপ্তাহে ৬-৭ দিন)</option>
+                            <option value="1.9">খুব ভারী ব্যায়াম (কঠোর পরিশ্রম বা অ্যাথলেট)</option>
+                        </select>
+                    </div>
+
+                    <!-- Goal Selection -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">আপনার লক্ষ্য</label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="setGoal('lose')" id="goalLose" class="goal-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-semibold transition-all hover:border-emerald-300">
+                                ওজন কমানো
+                            </button>
+                            <button type="button" onclick="setGoal('maintain')" id="goalMaintain" class="goal-btn py-2.5 px-2 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 text-xs sm:text-sm font-semibold transition-all">
+                                ওজন ঠিক রাখা
+                            </button>
+                            <button type="button" onclick="setGoal('gain')" id="goalGain" class="goal-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-semibold transition-all hover:border-emerald-300">
+                                ওজন বাড়ানো
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.98] text-white font-bold text-lg shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>হিসাব করুন</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Column: Results Dashboard Card -->
+            <section class="lg:col-span-7 space-y-5" id="resultsContainer">
+                
+                <!-- Top Summary Row: BMI & BMR -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    
+                    <!-- BMI Card -->
+                    <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-5 sm:p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-semibold text-slate-500">BMI (বডি মাস ইনডেক্স)</span>
+                                <span id="bmiBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">স্বাভাবিক ওজন</span>
+                            </div>
+                            <div class="flex items-baseline gap-2 mb-4">
+                                <span id="bmiValue" class="text-4xl font-bold text-slate-900">২৩.৫</span>
+                                <span class="text-sm text-slate-400 font-medium">কেজি/মি²</span>
+                            </div>
+
+                            <!-- Color-coded BMI Progress Gauge -->
+                            <div class="relative pt-1 mb-3">
+                                <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-100">
+                                    <div class="h-full bg-sky-400" style="width: 22%" title="কম ওজন"></div>
+                                    <div class="h-full bg-emerald-500" style="width: 28%" title="স্বাভাবিক ওজন"></div>
+                                    <div class="h-full bg-amber-400" style="width: 25%" title="অতিরিক্ত ওজন"></div>
+                                    <div class="h-full bg-rose-500" style="width: 25%" title="স্থূলতা"></div>
+                                </div>
+                                <!-- Indicator Pin -->
+                                <div id="bmiIndicator" class="w-4 h-4 rounded-full bg-white border-4 border-emerald-600 shadow-md absolute top-0.5 transition-all duration-500" style="left: 42%; transform: translateX(-50%);"></div>
+                                <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1.5 px-0.5">
+                                    <span>কম</span>
+                                    <span>স্বাভাবিক</span>
+                                    <span>অতিরিক্ত</span>
+                                    <span>স্থূলতা</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="bmiNote" class="text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-2xl p-3 mt-2 border border-slate-100">
+                            অভিনন্দন! আপনার ওজন উচ্চতা অনুযায়ী একদম স্বাভাবিক আছে।
+                        </p>
+                    </div>
+
+                    <!-- BMR Card -->
+                    <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-5 sm:p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-semibold text-slate-500">BMR (বেসাল মেটাবলিক রেট)</span>
+                                <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2 mb-3">
+                                <span id="bmrValue" class="text-4xl font-bold text-slate-900">১,৬৩০</span>
+                                <span class="text-sm text-slate-400 font-medium">ক্যালোরি/দিন</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed bg-teal-50/50 rounded-2xl p-3 border border-teal-100/70">
+                            কোনো কাজ বা ব্যায়াম না করেও আপনার শরীরকে সচল রাখতে প্রতিদিন এই পরিমাণ ক্যালোরি খরচ হয়।
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Daily Calories (TDEE & Goal) Card -->
+                <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl shadow-xl shadow-emerald-900/15 p-5 sm:p-6 text-white">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold mb-2">
+                                <span id="goalLabelBadge">লক্ষ্য: ওজন ঠিক রাখা</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-emerald-50">দৈনিক প্রস্তাবিত ক্যালোরি</h3>
+                            <p class="text-emerald-100 text-xs sm:text-sm mt-1">
+                                ওজন ঠিক রাখার (Maintenance) চাহিদা: <strong id="tdeeValue" class="text-white">২,২৪০</strong> ক্যালোরি/দিন
+                            </p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-3.5 text-center sm:text-right shrink-0">
+                            <div id="goalCaloriesValue" class="
